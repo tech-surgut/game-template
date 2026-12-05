@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Урок 9 — Работа с Flexbox</title>
+  <style>
+    :root {
+      --bg: #f4f7f3;
+      --panel: #ffffff;
+      --accent: #6a9c6e;
+      --accent-light: #e8f0e9;
+      --accent-dark: #4a7c50;
+      --text: #2d3e2f;
+      --text-soft: #5a6b5c;
+      --border: #d0dccd;
+      --code-bg: #f8faf7;
+      --code-border: #c4d4c0;
+      --shadow: 0 2px 8px rgba(90, 120, 90, 0.08);
+      --radius: 10px;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 3px solid var(--accent);
+      padding: 20px 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .header-inner {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .header-text {
+      flex: 1;
+    }
+
+    .header-text h1 {
+      font-size: 22px;
+      color: var(--accent-dark);
+      margin-bottom: 6px;
+    }
+
+    .header-text .subtitle {
+      font-size: 14px;
+      color: var(--text-soft);
+    }
+
+    .header-illustration {
+      flex-shrink: 0;
+      width: 120px;
+      height: 120px;
+      background: var(--accent-light);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    main {
+      display: flex;
+      gap: 16px;
+      padding: 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .left-panel {
+      flex: 0 0 68%;
+      
+    }
+
+    .right-panel {
+      flex: 1;
+    }
+
+    /* --- Steps --- */
+    .steps {
+      background: var(--panel);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .steps h2 {
+      font-size: 18px;
+      color: var(--accent-dark);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--accent-light);
+    }
+
+    .step {
+      margin-bottom: 18px;
+      padding: 16px;
+      background: var(--code-bg);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      transition: box-shadow 0.2s;
+    }
+
+    .step:hover {
+      box-shadow: 0 2px 12px rgba(106, 156, 110, 0.15);
+    }
+
+    .step:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 50%;
+      font-size: 14px;
+      font-weight: 700;
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent-dark);
+      margin-bottom: 8px;
+    }
+
+    .step-desc {
+      font-size: 14px;
+      color: var(--text-soft);
+      margin-left: 36px;
+    }
+
+    .step-desc p {
+      margin-bottom: 6px;
+    }
+
+    /* inline code */
+    code.inline {
+      background: var(--accent-light);
+      color: var(--accent-dark);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .kbd {
+      display: inline-block;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-bottom: 2px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 13px;
+      color: var(--text);
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    /* code blocks in steps */
+    .step-code {
+      margin: 10px 0 0 36px;
+      background: #1e2b20;
+      color: #d4e8d0;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .step-code .tag {
+      color: #7ec8a0;
+    }
+
+    .step-code .attr {
+      color: #b0c4a8;
+    }
+
+    .step-code .val {
+      color: #e0d4a0;
+    }
+
+    .step-code .comment {
+      color: #6a8a6a;
+      font-style: italic;
+    }
+
+    .step-code .txt {
+      color: #d4e8d0;
+    }
+
+    .step-code .emmet {
+      color: #f0c070;
+      font-weight: bold;
+    }
+
+    /* hint box */
+    .hint {
+      margin: 8px 0 0 36px;
+      background: #fffde8;
+      border: 1px solid #e8e0a0;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #6a5e2a;
+    }
+
+    .hint::before {
+      content: "💡 ";
+    }
+
+    /* --- Editors --- */
+    .editors {
+      background: var(--panel);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .editors h2 {
+      font-size: 18px;
+      color: var(--accent-dark);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--accent-light);
+    }
+
+    .editor-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .editor-box {
+      flex: 1;
+    }
+
+    .editor-box label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent-dark);
+      margin-bottom: 6px;
+    }
+
+    .editor-box label .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .editor-box label .html-dot {
+      background: #e88040;
+    }
+
+    .editor-box label .css-dot {
+      background: #4080e8;
+    }
+
+    .editor-box textarea {
+      width: 100%;
+      height: 200px;
+      background: var(--code-bg);
+      border: 2px solid var(--code-border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      resize: vertical;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .editor-box textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .editor-hint {
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-top: 6px;
+      font-style: italic;
+    }
+
+    .run-btn {
+      display: block;
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .run-btn:hover {
+      background: var(--accent-dark);
+    }
+
+    .run-btn:active {
+      transform: scale(0.98);
+    }
+
+    .preview-section {
+      margin-top: 16px;
+    }
+
+    .preview-section h3 {
+      font-size: 15px;
+      color: var(--accent-dark);
+      margin-bottom: 8px;
+    }
+
+    #previewFrame {
+      width: 100%;
+      height: 300px;
+      background: #fff;
+      border: 2px solid var(--code-border);
+      border-radius: 8px;
+    }
+
+    /* --- Right panel: VS Code tips --- */
+    .vsc-panel {
+      background: var(--panel);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .vsc-panel h2 {
+      font-size: 16px;
+      color: var(--accent-dark);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--accent-light);
+    }
+
+    .tip-card {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tip-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 2px 10px rgba(106, 156, 110, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .tip-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .tip-card.active {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .tip-card .tip-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent-dark);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tip-card .tip-desc {
+      font-size: 12px;
+      color: var(--text-soft);
+      line-height: 1.5;
+    }
+
+    .tip-card .tip-icon {
+      font-size: 16px;
+    }
+
+    /* VS Code shortcut display */
+    .shortcut-display {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #1e2b20;
+      color: #d4e8d0;
+      border-radius: 6px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 12px;
+      display: none;
+    }
+
+    .tip-card.active .shortcut-display {
+      display: block;
+    }
+
+    /* --- Quick reference --- */
+    .quick-ref {
+      background: var(--panel);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .quick-ref h2 {
+      font-size: 16px;
+      color: var(--accent-dark);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid var(--accent-light);
+    }
+
+    .ref-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .ref-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .ref-item .ref-kbd {
+      flex-shrink: 0;
+      min-width: 90px;
+    }
+
+    .ref-item .ref-desc {
+      color: var(--text-soft);
+    }
+
+    /* Responsive */
+    @media (max-width: 1000px) {
+      main {
+        flex-direction: column;
+      }
+
+      .left-panel,
+      .right-panel {
+        flex: 1;
+      }
+
+      .editor-row {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .header-inner {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .header-illustration {
+        width: 80px;
+        height: 80px;
+      }
+    }
+
+    /* Демонстрационные блоки для Flexbox */
+    .demo-flex-container {
+      display: flex;
+      gap: 12px;
+      margin: 16px 0;
+      min-height: 60px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .demo-box {
+      padding: 10px 14px;
+      border-radius: 6px;
+      color: #fff;
+      font-weight: 600;
+      text-align: center;
+      min-width: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .box-primary {
+      background: #6a9c6e;
+    }
+
+    .box-secondary {
+      background: #4f8a60;
+    }
+
+    .box-tertiary {
+      background: #3a6b45;
+    }
+
+    /* Блок с кодом (как в первом уроке) */
+    .code-block {
+      background: rgba(15, 23, 42, 0.08);
+      padding: 16px;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      color: #2d3748;
+      white-space: pre-wrap;
+      border-left: 4px solid #6a9c6e;
+      margin: 16px 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="header-text">
+        <h1>Урок 9: Работа с Flexbox</h1>
+        <div class="subtitle">
+          Изучаем основы flex‑контейнеров: как включить Flexbox, как управлять направлением, выравниванием и размерами
+          элементов.
+          Каждый шаг — с наглядным примером и готовым фрагментом кода.
+        </div>
+      </div>
+      <div class="header-illustration">
+        <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- VS Code-like window -->
+          <rect x="10" y="15" width="80" height="70" rx="6" fill="#fff" stroke="#6a9c6e" stroke-width="2" />
+          <rect x="10" y="15" width="80" height="14" rx="6" fill="#6a9c6e" />
+          <rect x="10" y="22" width="80" height="7" fill="#6a9c6e" />
+          <circle cx="18" cy="22" r="2.5" fill="#e88040" />
+          <circle cx="26" cy="22" r="2.5" fill="#f0c050" />
+          <circle cx="34" cy="22" r="2.5" fill="#6ad06a" />
+          <!-- sidebar -->
+          <rect x="16" y="33" width="16" height="46" rx="3" fill="#e8f0e9" stroke="#c4d4c0" stroke-width="1" />
+          <!-- code lines -->
+          <rect x="37" y="37" width="42" height="3" rx="1" fill="#6a9c6e" />
+          <rect x="37" y="44" width="32" height="3" rx="1" fill="#a0b89a" />
+          <rect x="40" y="51" width="28" height="3" rx="1" fill="#c4d4c0" />
+          <rect x="40" y="58" width="36" height="3" rx="1" fill="#a0b89a" />
+          <rect x="37" y="65" width="24" height="3" rx="1" fill="#6a9c6e" />
+          <rect x="37" y="72" width="38" height="3" rx="1" fill="#c4d4c0" />
+          <!-- pencil -->
+          <line x1="70" y1="82" x2="88" y2="64" stroke="#e88040" stroke-width="3" stroke-linecap="round" />
+          <polygon points="88,64 92,60 90,68" fill="#e88040" />
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT PANEL ~70% -->
+    <div class="left-panel">
+
+      <!-- Steps -->
+      <div class="steps">
+        <h2>Пошаговое руководство</h2>
+
+        <div class="step">
+          <div class="step-title"><span class="step-num">1</span>Включаем Flexbox</div>
+          <div class="step-desc">
+            <p>Чтобы превратить блок во flex‑контейнер, достаточно задать ему <code>display: flex;</code>. Все прямые
+              потомки становятся flex‑элементами (<a href = '#editors' style="text-decoration: none;">посмотреть код</a>).</p>
+
+            <div class="demo-flex-container">
+              <div class="demo-box box-primary">1</div>
+              <div class="demo-box box-secondary">2</div>
+              <div class="demo-box box-tertiary">3</div>
+            </div>
+
+            <div class="code-block">
+.container {
+  display: flex;
+}
+            </div>
+          </div>
+          <div class="hint"><strong>Важно:</strong> Flexbox работает только с прямыми потомками. Вложенные блоки нужно
+            включать отдельно.</div>
+        </div>
+
+        <div class="step">
+          <div class="step-title"><span class="step-num">2</span>Направление оси (flex-direction)</div>
+          <div class="step-desc">
+            <p>По умолчанию элементы идут в ряд (<code>row</code>). Можно поменять направление на колонку
+              (<code>column</code>) или в обратную сторону.</p>
+
+            <div class="demo-flex-container" style="flex-direction: column;">
+              <div class="demo-box box-primary" style="width: 100%;">A</div>
+              <div class="demo-box box-secondary" style="width: 100%;">B</div>
+              <div class="demo-box box-tertiary" style="width: 100%;">C</div>
+            </div>
+
+            <div class="code-block">
+.container {
+  display: flex;
+  flex-direction: column;
+}
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-title"><span class="step-num">3</span>Выравнивание по главной оси (justify-content)</div>
+          <div class="step-desc">
+            <p>Это свойство управляет распределением свободного пространства между элементами вдоль главной оси. Например, <code>space-between</code> прижмёт первый и последний элемент к краям.</p>
+
+            <div class="demo-flex-container" style="justify-content: space-between;">
+                <div class="demo-box box-primary">L</div>
+                <div class="demo-box box-secondary">M</div>
+                <div class="demo-box box-tertiary">R</div>
+            </div>
+
+            <div class="code-block">
+.container {
+  display: flex;
+  justify-content: space-between;
+}
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-title"><span class="step-num">4</span>Выравнивание по поперечной оси (align-items)</div>
+          <div class="step-desc">
+            <p>Отвечает за выравнивание элементов по высоте (или ширине, если ось вертикальная). Значение <code>center</code> центрирует элементы.</p>
+
+            <div class="demo-flex-container" style="align-items: center;">
+                <div class="demo-box box-primary" style="height: 40px;">Centered</div>
+                <div class="demo-box box-secondary" style="height: 80px;">Tall</div>
+                <div class="demo-box box-tertiary" style="height: 50px;">Mid</div>
+            </div>
+
+            <div class="code-block">
+.container {
+  display: flex;
+  align-items: center;
+}
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-title"><span class="step-num">5</span>Перенос строк (flex-wrap)</div>
+          <div class="step-desc">
+            <p>Если элементы не помещаются в одну строку, по умолчанию они сжимаются. Чтобы разрешить перенос, используйте <code>flex-wrap: wrap;</code>.</p>
+
+            <div class="demo-flex-container" style="flex-wrap: wrap;">
+                <div class="demo-box box-primary" style="width: 130px;">Item 1</div>
+                <div class="demo-box box-secondary" style="width: 130px;">Item 2</div>
+                <div class="demo-box box-tertiary" style="width: 130px;">Item 3</div>
+                <div class="demo-box box-primary" style="width: 130px;">Item 4</div>
+                <div class="demo-box box-secondary" style="width: 130px;">Item 5</div>
+            </div>
+
+            <div class="code-block">
+.container {
+  display: flex;
+  flex-wrap: wrap;
+}
+            </div>
+          </div>
+          <div class="hint"> Уменьшайте ширину окна браузера и Вы увидете, как блоки Item 5, Item 4 переносятся на новую строку.</div>
+        </div>
+
+        <div class="step">
+          <div class="step-title"><span class="step-num">6</span>Размеры и рост элементов (flex)</div>
+          <div class="step-desc">
+            <p>Свойство <code>flex</code> позволяет управлять тем, как элементы занимают свободное пространство. Например, <code>flex: 1;</code> заставляет элемент занимать всё доступное место.</p>
+
+            <div class="demo-flex-container" style="gap: 8px;">
+                <div class="demo-box box-primary" style="flex: 1;">Растягивается</div>
+                <div class="demo-box box-secondary" style="flex: 0 0 120px;">Фиксированный</div>
+                <div class="demo-box box-tertiary" style="flex: 1;">Тоже растягивается</div>
+            </div>
+
+            <div class="code-block">
+.item-grow {
+  flex: 1;
+}
+.item-fixed {
+  flex: 0 0 120px;
+}
+            </div>
+        </div>
+      </div>
+
+      <!-- Editors -->
+      <div id="editors" class="editors">
+        <h2>Практика: напишите код сами или скопируйте в свой проект</h2>
+        <div class="editor-row">
+          <div class="editor-box">
+            <label><span class="dot html-dot"></span> index.html</label>
+            <textarea id="htmlCode" spellcheck="false" placeholder="Введите HTML-код здесь...">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+  <div class="container">
+    <div class="demo-box">1</div>
+    <div class="demo-box">2</div>
+    <div class="demo-box">3</div>
+  </div>
+</body>
+</html>
+            </textarea>
+            <div class="editor-hint">Введите ! и нажмите Enter, затем добавьте link:css и содержимое body</div>
+          </div>
+          <div class="editor-box">
+            <label><span class="dot css-dot"></span> style.css</label>
+            <textarea id="cssCode" spellcheck="false" placeholder="Введите CSS-код здесь...">
+.container {
+  display: flex;
+}
+         
+.demo-box {
+  padding: 10px 14px;
+  border-radius: 6px;
+  color: #000;
+  font-weight: 600;
+  text-align: center;
+  min-width: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid black;
+}
+            </textarea>
+            <div class="editor-hint">Селекторы body, h1, p — задайте цвета, шрифты, отступы</div>
+          </div>
+        </div>
+        <button class="run-btn" onclick="runCode()">▶ Показать результат</button>
+        <div class="preview-section">
+          <h3>Результат (превью)</h3>
+          <iframe id="previewFrame"></iframe>
+        </div>
+      </div>
+
+    </div>
+    </div>
+
+    <!-- RIGHT PANEL ~30% -->
+    <div class="right-panel">
+
+      <!-- VS Code Tips -->
+      <div class="vsc-panel">
+        <h2>Варианты для детального изучения</h2>
+        <p style="font-size:13px;color:var(--text-soft);margin-bottom:12px;">
+            Кликните на карточку, чтобы увидеть подсказку и заполнить редактор примером.
+        </p>
+
+        <div class="tip-card" onclick="fillExample(0)">
+            <div class="tip-name">
+                <span class="tip-icon">🎯</span>1. Центрирование одного элемента
+            </div>
+            <div class="tip-desc">
+                Узнайте, как отцентрировать блок по горизонтали и вертикали с помощью Flexbox.
+            </div>
+            <div class="shortcut-display">
+                Пример: display: flex; justify-content: center; align-items: center;
+            </div>
+        </div>
+
+        <div class="tip-card" onclick="fillExample(1)">
+            <div class="tip-name">
+                <span class="tip-icon">🛠️</span>2. Горизонтальное меню навигации
+            </div>
+            <div class="tip-desc">
+                Создание адаптивного меню с равномерным распределением пунктов.
+            </div>
+            <div class="shortcut-display">
+                Пример: nav { display: flex; justify-content: space-between; }
+            </div>
+        </div>
+
+        <div class="tip-card" onclick="fillExample(2)">
+            <div class="tip-name">
+                <span class="tip-icon">🛍️</span>3. Вертикальный список карточек
+            </div>
+            <div class="tip-desc">
+                Выстраивание карточек товаров в колонку с одинаковыми отступами.
+            </div>
+            <div class="shortcut-display">
+                Пример: display: flex; flex-direction: column; gap: 20px;
+            </div>
+        </div>
+
+        <div class="tip-card" onclick="fillExample(3)">
+            <div class="tip-name">
+                <span class="tip-icon">🔂</span>4. Flexbox с переносом
+            </div>
+            <div class="tip-desc">
+                Сетка блоков, которая автоматически переносится на новую строку.
+            </div>
+            <div class="shortcut-display">
+                Пример: flex-wrap: wrap;
+                </br>Запретить перенос: flex-wrap: nowrap;
+            </div>
+        </div>
+
+        <div class="tip-card" onclick="fillExample(4)">
+            <div class="tip-name">
+                <span class="tip-icon">🏠</span>5. Шапка + контент
+            </div>
+            <div class="tip-desc">
+                Компоновка страницы: шапка сверху, контент растягивается.
+            </div>
+            <div class="shortcut-display">
+                Пример: flex-grow: 1;
+            </div>
+        </div>
+
+        <div class="tip-card" onclick="fillExample(5)">
+            <div class="tip-name">
+                <span class="tip-icon">🔨</span>6. Кнопка с иконкой
+            </div>
+            <div class="tip-desc">
+                Идеальное выравнивание иконки и текста внутри кнопки.
+            </div>
+            <div class="shortcut-display">
+                Пример: display: flex; align-items: center; gap: 8px;
+            </div>
+        </div>
+
+        <div class="tip-card" onclick="fillExample(6)">
+            <div class="tip-name">
+                <span class="tip-icon">📋</span>7. Карточка с кнопкой
+            </div>
+            <div class="tip-desc">
+                Прижатие кнопки к низу карточки при разной длине текста.
+            </div>
+            <div class="shortcut-display">
+                Пример: flex-direction: column; justify-content: space-between;
+            </div>
+        </div>
+
+        <div class="tip-card" onclick="fillExample(7)">
+            <div class="tip-name">
+                <span class="tip-icon">📋</span>8. Адаптивная форма
+            </div>
+            <div class="tip-desc">
+                Переключение расположения полей формы через медиа-запросы.
+            </div>
+            <div class="shortcut-display">
+                Пример: @media (max-width: 768px) { flex-direction: column; }
+            </div>
+        </div>
+
+        <div class="tip-card" onclick="fillExample(8)">
+            <div class="tip-name">
+                <span class="tip-icon">🎯</span>9. Распределение пространства
+            </div>
+            <div class="tip-desc">
+                Изучение различий между space-between, space-around и space-evenly.
+            </div>
+            <div class="shortcut-display">
+                Пример: justify-content: space-between/around/evenly;
+            </div>
+        </div>
+
+        <div class="tip-card" onclick="fillExample(9)">
+            <div class="tip-name">
+                <span class="tip-icon">📏</span>10. Выравнивание разной высоты
+            </div>
+            <div class="tip-desc">
+                Контроль вертикального положения блоков с разной высотой.
+                <p>Stretch (растягивание) — все блоки растягиваются до высоты самого высокого</p>
+                <p>Flex-start (начало) — блоки остаются прижтыми к верхнему краю</p>
+                <p>Flex-end (конец) — блоки прижимаются к нижнему краю</p>
+            </div>
+            <div class="shortcut-display">
+                Пример: align-items: stretch/flex-start/flex-end;
+            </div>
+        </div>
+
+        <div class="tip-card" onclick="fillExample(10)">
+            <div class="tip-name">
+                <span class="tip-icon">🔄</span>11. Изменение порядка
+            </div>
+            <div class="tip-desc">
+                Перемещение элементов без изменения HTML-разметки.
+            </div>
+            <div class="shortcut-display">
+                Пример: order: 1; order: 2;
+            </div>
+        </div>
+
+        <div class="tip-card" onclick="fillExample(11)">
+            <div class="tip-name">
+                <span class="tip-icon">📊</span>12. Flex + Grid
+            </div>
+            <div class="tip-desc">
+                Комбинация Flexbox и Grid для сложных макетов.
+            </div>
+            <div class="shortcut-display">
+                Пример: display: grid; place-items: center;
+            </div>
+        </div>
+
+        <div class="tip-card" onclick="fillExample(12)">
+            <div class="tip-name">
+                <span class="tip-icon">🔍</span>13. Хлебные крошки
+            </div>
+            <div class="tip-desc">
+                Создание навигационной цепочки с разделителями.
+            </div>
+            <div class="shortcut-display">
+                Пример: nav.breadcrumb { display: flex; }
+            </div>
+        </div>
+
+        <div class="tip-card" onclick="fillExample(13)">
+            <div class="tip-name">
+                <span class="tip-icon">🏷️</span>14. Адаптивный футер
+            </div>
+            <div class="tip-desc">
+                Распределение элементов футера по сторонам.
+            </div>
+            <div class="shortcut-display">
+                Пример: justify-content: space-between;
+            </div>
+        </div>
+
+        <div class="tip-card" onclick="fillExample(14)">
+            <div class="tip-name">
+                <span class="tip-icon">⭐</span>15. Блок преимуществ
+            </div>
+            <div class="tip-desc">
+                Создание равномерно распределенных блоков с иконками.
+            </div>
+            <div class="shortcut-display">
+                Пример: justify-content: space-around;
+            </div>
+        </div>
+
+        <div class="tip-card" onclick="fillExample(15)">
+            <div class="tip-name">
+                <span class="tip-icon">📁</span>16. Таб-панель
+            </div>
+            <div class="tip-desc">
+                Управление активными состояниями вкладок.
+            </div>
+            <div class="shortcut-display">
+                Пример: .tab-active { background: #6a9c6e; }
+            </div>
+        </div>
+
+        <div class="tip-card" onclick="fillExample(16)">
+            <div class="tip-name">
+                <span class="tip-icon">📋</span>17. Форма в 2 колонки
+            </div>
+            <div class="tip-desc">
+                Организация полей формы в две колонки.
+            </div>
+        </div>
+
+        <div class="tip-card" onclick="fillExample(17)">
+            <div class="tip-name">
+                <span class="tip-icon">💲</span>18. Блок цена + кнопка
+            </div>
+            <div class="tip-desc">
+                Выравнивание цены слева и кнопки справа в одной строке.
+            </div>
+            <div class="shortcut-display">
+                Пример: justify-content: space-between;
+            </div>
+        </div>
+
+        <div class="tip-card" onclick="fillExample(18)">
+            <div class="tip-name">
+                <span class="tip-icon">#</span>19. Список тегов
+            </div>
+            <div class="tip-desc">
+                Создание гибкого списка тегов с переносом строк.
+            </div>
+            <div class="shortcut-display">
+                Пример: display: flex; flex-wrap: wrap; gap: 8px;
+            </div>
+        </div>
+
+        <div class="tip-card" onclick="fillExample(19)">
+            <div class="tip-name">
+                <span class="tip-icon">📊</span>20. Сайдбар + Контент
+            </div>
+            <div class="tip-desc">
+                Простой двухколонный макет без использования Grid.
+            </div>
+            <div class="shortcut-display">
+                Пример: 
+                .sidebar { flex: 1; }
+                .content { flex: 3; }
+            </div>
+        </div>
+
+      <!-- Quick Reference -->
+      <div class="quick-ref">
+        <h2>Шпаргалка по Flexbox</h2>
+        
+        <div class="ref-item">
+            <div class="ref-kbd"><span class="kbd">display</span>: flex</div>
+            <div class="ref-desc">Создать flex-контейнер</div>
+        </div>
+        
+        <div class="ref-item">
+            <div class="ref-kbd"><span class="kbd">justify-content</span></div>
+            <div class="ref-desc">Выравнивание по главной оси</div>
+        </div>
+        
+        <div class="ref-item">
+            <div class="ref-kbd"><span class="kbd">align-items</span></div>
+            <div class="ref-desc">Выравнивание по поперечной оси</div>
+        </div>
+        
+        <div class="ref-item">
+            <div class="ref-kbd"><span class="kbd">flex-direction</span></div>
+            <div class="ref-desc">Направление главной оси</div>
+        </div>
+        
+        <div class="ref-item">
+            <div class="ref-kbd"><span class="kbd">flex-wrap</span></div>
+            <div class="ref-desc">Перенос элементов</div>
+        </div>
+        
+        <div class="ref-item">
+            <div class="ref-kbd"><span class="kbd">gap</span></div>
+            <div class="ref-desc">Отступы между элементами</div>
+        </div>
+        
+        <div class="ref-item">
+            <div class="ref-kbd"><span class="kbd">flex</span>: 1</div>
+            <div class="ref-desc">Растягивание элементов</div>
+        </div>
+        
+        <div class="ref-item">
+            <div class="ref-kbd"><span class="kbd">order</span></div>
+            <div class="ref-desc">Изменение порядка элементов</div>
+        </div>
+        
+        <div class="ref-item">
+            <div class="ref-kbd"><span class="kbd">align-self</span></div>
+            <div class="ref-desc">Выравнивание отдельного элемента</div>
+        </div>
+        
+        <div class="ref-item">
+            <div class="ref-kbd"><span class="kbd">flex-grow</span>/<span class="kbd">flex-shrink</span></div>
+            <div class="ref-desc">Рост и сжатие элементов</div>
+        </div>
+      </div>
+
+
+    </div>
+  </main>
+
+  <script>
+    // Examples for tip cards
+
+    
+    const examples = [
+      // 0: Центрирование 
+      {
+    html: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Центрирование элемента с Flexbox</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="box">
+      Центрированный блок
+    </div>
+  </div>
+</body>
+</html>
+`,
+css:`/* Основной контейнер для центрирования */
+.container {
+  /* Создаём flex-контейнер */
+  display: flex;
+  
+  /* Центрируем элементы по горизонтали */
+  justify-content: center;
+  
+  /* Центрируем элементы по вертикали */
+  align-items: center;
+  
+  /* Задаём минимальную высоту в 100% от высоты окна */
+  min-height: 100vh;
+}
+
+/* Стили для центрируемого блока */
+.box {
+  /* Задаём фиксированные размеры блока */
+  width: 200px;
+  height: 100px;
+  
+  /* Основной цвет фона */
+  background: #6a9c6e;
+  
+  /* Цвет текста */
+  color: white;
+  
+  /* Центрируем текст внутри блока */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  
+  /* Размер текста */
+  font-size: 18px;
+}
+`
+      },
+      // 1: Горизонтальное меню навигации
+      {
+html: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Горизонтальное меню навигации с Flexbox</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav>
+    <ul>
+      <li><a href="#">Главная</a></li>
+      <li><a href="#">О нас</a></li>
+      <li><a href="#">Услуги</a></li>
+      <li><a href="#">Портфолио</a></li>
+      <li><a href="#">Контакты</a></li>
+    </ul>
+  </nav>
+</body>
+</html>
+`,
+css:`/* Основной стиль навигации */
+nav {
+    display: flex;           /* Создаем flex-контейнер */
+    justify-content: space-between; /* Равномерное распределение */
+}
+
+/* Базовая стилизация списка */
+nav ul {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* Стили для ссылок */
+nav a {
+    padding: 10px 15px;
+    text-decoration: none;
+}
+`
+      },
+      // 2: Вертикальный список карточек
+      {
+html: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вертикальный список карточек с Flexbox</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="card-container">
+    <div class="card">
+      А
+      <!-- Содержимое карточки -->
+    </div>
+    <div class="card">
+      B
+      <!-- Содержимое карточки -->
+    </div>
+    <div class="card">
+      C
+      <!-- Содержимое карточки -->
+    </div>
+  </div>
+</body>
+</html>
+`,
+css:`/* Контейнер для карточек */
+.card-container {
+    display: flex; /* Включаем flex-режим */
+    flex-direction: column; /* Располагаем элементы в колонку */
+    gap: 20px; /* Равномерные отступы между карточками */
+    padding: 20px; /* Отступы от края контейнера */
+}
+
+/* Стили для карточек */
+.card {
+    background-color: #fff; /* Цвет фона */
+    padding: 20px; /* Внутренние отступы */
+    border-radius: 8px; /* Скругление углов */
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1); /* Тень для объема */
+    transition: box-shadow 0.3s; /* Плавный эффект при наведении */
+}
+
+/* Эффект при наведении */
+.card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}` 
+      },
+      // 3: Flexbox с переносом
+      {
+html: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flexbox с переносом</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="gallery">
+    <div class="item">Текст 1</div>
+    <div class="item">Текст 2</div>
+    <div class="item">Текст 3</div>
+    <div class="item">Текст 4</div>
+</div>
+</body>
+</html>
+`,
+css:`/* Базовый вариант с минимумом стилей */
+.gallery {
+    display: flex;
+    flex-wrap: wrap; /* Включаем перенос */
+    gap: 20px; /* Отступы между элементами */
+}
+
+.item {
+    padding: 15px; /* Внутренние отступы */
+    background: #f0f0f0; /* Легкий фон для наглядности */
+    width: 22%;
+}`
+      },
+      // 4: Шапка + контент
+      {
+        "html": `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Шапка + контент</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      Шапка сайта
+    </header>
+    <main class="content">
+      Основной контент
+    </main>
+  </div>
+</body>
+</html>`,
+        "css": `.page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.header {
+    background: #6a9c6e;
+    color: white;
+    padding: 20px;
+}
+
+.content {
+    flex-grow: 1;
+    padding: 20px;
+    background: #f0f0f0;
+}`
+    },
+    //5: Кнопка с иконкой
+    {
+        "html": `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кнопка с иконкой</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <button class="btn">
+    <span class="icon">🔄</span>
+    Нажать
+  </button>
+</body>
+</html>`,
+        "css": `.btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: #6a9c6e;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.icon {
+    font-size: 18px;
+}`
+    },
+    //6: Карточка с кнопкой
+    {
+        "html": `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Карточка с кнопкой</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="card">
+    <div class="card-content">
+      Текст карточки<br>
+      Дополнительный текст
+    </div>
+    <button class="card-btn">Купить</button>
+  </div>
+</body>
+</html>`,
+        "css": `.card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.card-btn {
+    background: #6a9c6e;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+}`
+    },
+      // 7: Адаптивная форма
+      {
+        "html": `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Адаптивная форма</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <form class="form">
+    <div class="form-group">
+      <label>Имя</label>
+      <input type="text">
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email">
+    </div>
+    <button type="submit">Отправить</button>
+  </form>
+</body>
+</html>`,
+        "css": `.form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding: 20px;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+input {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    background: #6a9c6e;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+@media (min-width: 768px) {
+    .form {
+        flex-direction: row;
+        justify-content: space-between;
+    }
+    
+    .form-group {
+        width: 45%;
+    }
+}
+`
+    },
+    //8: Распределение пространства
+    {
+        "html": `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Распределение пространства</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container space-between">
+    <div class="box">1</div>
+    <div class="box">2</div>
+    <div class="box">3</div>
+  </div>
+  
+  <div class="container space-around">
+    <div class="box">1</div>
+    <div class="box">2</div>
+    <div class="box">3</div>
+  </div>
+  
+  <div class="container space-evenly">
+    <div class="box">1</div>
+    <div class="box">2</div>
+    <div class="box">3</div>
+  </div>
+</body>
+</html>`,
+        "css": `.container {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 10px;
+    border: 1px solid #ddd;
+}
+
+.box {
+    width: 50px;
+    height: 50px;
+    background: #f0f0f0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+}
+
+.space-between {
+    justify-content: space-between;
+}
+
+.space-around {
+    justify-content: space-around;
+}
+
+.space-evenly {
+    justify-content: space-evenly;
+}`
+    },
+      // 9: Выравнивание разной высоты
+      {
+        "html": `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Выравнивание разной высоты</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container stretch">
+    <div class="box">Короткий текст</div>
+    <div class="box">
+      Очень длинный текст, который занимает несколько строк и делает блок значительно выше остальных
+    </div>
+    <div class="box">Средний текст</div>
+  </div>
+  
+  <div class="container start">
+    <div class="box">Короткий текст</div>
+    <div class="box">
+      Очень длинный текст, который занимает несколько строк и делает блок значительно выше остальных
+    </div>
+    <div class="box">Средний текст</div>
+  </div>
+  
+  <div class="container end">
+    <div class="box">Короткий текст</div>
+    <div class="box">
+      Очень длинный текст, который занимает несколько строк и делает блок значительно выше остальных
+    </div>
+    <div class="box">Средний текст</div>
+  </div>
+</body>
+</html>`,
+        "css": `.container {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 10px;
+    border: 1px solid #ddd;
+}
+
+.box {
+    padding: 15px;
+    background: #f0f0f0;
+    border-radius: 8px;
+}
+
+.stretch {
+    align-items: stretch;
+}
+
+.start {
+    align-items: flex-start;
+}
+
+.end {
+    align-items: flex-end;
+}`
+    },
+    //10: Изменение порядка
+    {
+        "html": `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Изменение порядка</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <div class="item" style="order: 2;">Элемент 2</div>
+    <div class="item" style="order: 1;">Элемент 1</div>
+    <div class="item">Элемент 3</div>
+  </div>
+</body>
+</html>`,
+        "css": `.container {
+    display: flex;
+    gap: 10px;
+    padding: 20px;
+}
+
+.item {
+    padding: 15px;
+    background: #f0f0f0;
+    border-radius: 8px;
+}`
+    },
+    //11: Flex + Grid
+    {
+        "html": `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flex + Grid</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="grid-container">
+    <div class="flex-item">
+      <div class="content">Содержимое 1</div>
+    </div>
+    <div class="flex-item">
+      <div class="content">Содержимое 2</div>
+    </div>
+  </div>
+</body>
+</html>`,
+        "css": `.grid-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    padding: 20px;
+}
+
+.flex-item {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 200px;
+    background: #f0f0f0;
+    border-radius: 8px;
+}
+
+.content {
+    padding: 15px;
+}`
+    },
+      // 12: Хлебные крошки
+      {
+        "html": `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Хлебные крошки</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="breadcrumb">
+    <a href="#">Главная</a>
+    <span class="separator">/</span>
+    <a href="#">Каталог</a>
+    <span class="separator">/</span>
+    <a href="#">Товары</a>
+  </nav>
+</body>
+</html>`,
+        "css": `.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    font-size: 14px;
+}
+
+.breadcrumb a {
+    text-decoration: none;
+    color: #6a9c6e;
+}
+
+.breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.separator {
+    color: #999;
+}`
+    },
+    //13: Адаптивный футер
+    {
+        "html": `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Адаптивный футер</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <footer class="footer">
+    <div class="footer-left">
+      <p>© 2026 Компания</p>
+    </div>
+    <div class="footer-center">
+      <nav>
+        <a href="#">О нас</a>
+        <a href="#">Контакты</a>
+      </nav>
+    </div>
+    <div class="footer-right">
+      <a href="#">Политика конфиденциальности</a>
+    </div>
+  </footer>
+</body>
+</html>`,
+        "css": `.footer {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px;
+    background: #f0f0f0;
+}
+
+.footer a {
+    margin: 0 10px;
+    text-decoration: none;
+    color: #6a9c6e;
+}
+
+@media (max-width: 768px) {
+    .footer {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .footer-left,
+    .footer-center,
+    .footer-right {
+        margin: 10px 0;
+    }
+}`
+    },
+    //14: Блок преимуществ
+    {
+        "html": `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Блок преимуществ</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="advantages">
+    <div class="advantage">
+      <span class="icon">✅</span>
+      Гарантия качества
+    </div>
+    <div class="advantage">
+      <span class="icon">⚡️</span>
+      Быстрая доставка
+    </div>
+    <div class="advantage">
+      <span class="icon">💰</span>
+      Выгодные цены
+    </div>
+  </div>
+</body>
+</html>`,
+        "css": `.advantages {
+    display: flex;
+    justify-content: space-around;
+    gap: 20px;
+    padding: 20px;
+}
+
+.advantage {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    background: #f0f0f0;
+    border-radius: 8px;
+    transition: background 0.3s;
+}
+
+.advantage:hover {
+    background: #e0e0e0;
+}
+
+.icon {
+    font-size: 18px;
+}`
+    },
+      // 15: Таб-панель
+      {
+        "html": `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Таб-панель</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="tabs">
+    <div class="tab-item active">
+      <div class="tab-header">Вкладка 1</div>
+      <div class="tab-content">
+        Содержимое первой вкладки
+      </div>
+    </div>
+    <div class="tab-item">
+      <div class="tab-header">Вкладка 2</div>
+      <div class="tab-content">
+        Содержимое второй вкладки
+      </div>
+    </div>
+  </div>
+</body>
+</html>`,
+        "css": `.tabs {
+    display: flex;
+    gap: 10px;
+}
+
+.tab-item {
+    flex: 1;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.tab-header {
+    background: #f0f0f0;
+    padding: 10px;
+    cursor: pointer;
+    text-align: center;
+}
+
+.tab-content {
+    padding: 20px;
+    background: white;
+}
+
+.active .tab-header {
+    background: #6a9c6e;
+    color: white;
+}
+`
+    },
+    //16: Форма в 2 колонки
+    {
+        "html": `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Форма в 2 колонки</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <form class="form">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Имя</label>
+        <input type="text">
+      </div>
+      <div class="form-group">
+        <label>Фамилия</label>
+        <input type="text">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email">
+      </div>
+      <div class="form-group">
+        <label>Телефон</label>
+        <input type="tel">
+      </div>
+    </div>
+  </form>
+</body>
+</html>`,
+        "css": `.form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+}
+
+.form-row {
+    display: flex;
+    gap: 20px;
+}
+
+.form-group {
+    flex: 1;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+@media (max-width: 768px) {
+    .form-row {
+        flex-direction: column;
+    }
+}
+`
+    },
+      // 17: Блок цена + кнопка
+      {
+        "html": `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Блок цена + кнопка</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="price-block">
+    <div class="price">
+      <span class="currency">₽</span>
+      <span class="value">4990</span>
+    </div>
+    <button class="btn">Купить</button>
+  </div>
+</body>
+</html>`,
+        "css": `.price-block {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+}
+
+.price {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.currency {
+    font-size: 18px;
+}
+
+.btn {
+    padding: 10px 20px;
+    background: #6a9c6e;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}`
+    },
+      // 18: Список тегов
+      {
+        "html": `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Список тегов</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="tag-list">
+    <div class="tag">HTML</div>
+    <div class="tag">CSS</div>
+    <div class="tag">JavaScript</div>
+    <div class="tag">React</div>
+    <div class="tag">Vue</div>
+  </div>
+</body>
+</html>`,
+        "css": `.tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+}
+
+.tag {
+    padding: 8px 12px;
+    background: #f0f0f0;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.tag:hover {
+    background: #e0e0e0;
+}
+`
+    },
+    //19: Сайдбар + Контент
+    {
+        "html": `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Сайдбар + Контент</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      Сайдбар
+    </aside>
+    <main class="content">
+      Основной контент
+    </main>
+  </div>
+</body>
+</html>`,
+        "css": `.container {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+}
+
+.sidebar {
+    flex: 1; /* Занимает 1 часть пространства */
+    background: #f0f0f0;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.content {
+    flex: 3; /* Занимает 3 части пространства */
+    background: rgb(208, 208, 214);
+    padding: 20px;
+    border-radius: 8px;
+}`
+    },
+    ];
+
+    function fillExample(index) {
+      setTimeout(()=>location.href = '#editors',1500);      
+      // toggle active card
+      document.querySelectorAll('.tip-card').forEach((c, i) => {
+        c.classList.toggle('active', i === index);
+      });
+      const ex = examples[index];
+      if (!ex) return;
+      document.getElementById('htmlCode').value = ex.html;
+      document.getElementById('cssCode').value = ex.css;
+      runCode();
+    }
+
+    function runCode() {
+      const html = document.getElementById('htmlCode').value || '<p style="color:#999;text-align:center;padding:40px;">Введите код в редакторах выше и нажмите «Показать результат»</p>';
+      const css = document.getElementById('cssCode').value || '';
+      const fullDoc = '<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><style>' + css + '</style></head><body>' + html + '</body></html>';
+      const frame = document.getElementById('previewFrame');
+      frame.srcdoc = fullDoc;
+    }
+
+    // init
+    runCode();
+  </script>
+</body>
+
+</html>
